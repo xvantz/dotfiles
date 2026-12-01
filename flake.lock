@@ -223,10 +223,10 @@
         "uv2nix": "uv2nix"
       },
       "locked": {
-        "lastModified": 1795105040,
-        "narHash": "sha256-kJvC/0IDC0tbOmgPzIhjlqsToerEOhosy9uptVQI1dw=",
+        "lastModified": 1796061564,
+        "narHash": "sha256-SpJYgL/bZAI+ra2nzSTx4QgP4mO+qfh7GuzsmqJmZl8=",
         "ref": "main",
-        "rev": "2c026b889dd01a48a7b341968fc45ec267dcd347",
+        "rev": "d9d63d8c47d92b24fc34ff9f02014b35e7f45956",
         "shallow": true,
         "type": "git",
         "url": "https://git.827482.xyz/xvantz/hermes-agent"
@@ -525,11 +525,11 @@
     },
     "skills": {
       "locked": {
-        "lastModified": 1795432661,
-        "narHash": "sha256-C+5ReuMSkMM6npHz4PJOG7/VRxv9tae90czAH59rhRE=",
+        "lastModified": 1796061723,
+        "narHash": "sha256-gBD3/jsZIa72QEDGEBMlaE0Jqwide9w8sWcoGjNvQbM=",
         "ref": "refs/heads/main",
-        "rev": "9cf279bb295521a1930f95b697780145fb627237",
-        "revCount": 19,
+        "rev": "89df9cdcb212592a7d821ceeb7d431295313ca30",
+        "revCount": 30,
         "type": "git",
         "url": "https://git.827482.xyz/xvantz/skills"
       },
