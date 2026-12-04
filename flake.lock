@@ -525,11 +525,11 @@
     },
     "skills": {
       "locked": {
-        "lastModified": 1796061723,
-        "narHash": "sha256-gBD3/jsZIa72QEDGEBMlaE0Jqwide9w8sWcoGjNvQbM=",
+        "lastModified": 1796311573,
+        "narHash": "sha256-pchGJCgVwxvm7LF9PTCUIAIclP3A9qy/eUhupEtl+v0=",
         "ref": "refs/heads/main",
-        "rev": "89df9cdcb212592a7d821ceeb7d431295313ca30",
-        "revCount": 30,
+        "rev": "29d7b15857801e702f27661c373faeb5ae3942c5",
+        "revCount": 36,
         "type": "git",
         "url": "https://git.827482.xyz/xvantz/skills"
       },
