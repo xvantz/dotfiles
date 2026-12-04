@@ -29,11 +29,6 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    dgop = {
-      url = "github:AvengeMedia/dgop/267c9d25adb784a4ac2daa90eae0c281074ea03f";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
     coolcontrol = {
       url = "git+https://git.827482.xyz/xvantz/coolcontrol";
       inputs.nixpkgs.follows = "nixpkgs";
