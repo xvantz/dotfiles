@@ -202,10 +202,10 @@
         "uv2nix": "uv2nix"
       },
       "locked": {
-        "lastModified": 1796061564,
-        "narHash": "sha256-SpJYgL/bZAI+ra2nzSTx4QgP4mO+qfh7GuzsmqJmZl8=",
+        "lastModified": 1798020226,
+        "narHash": "sha256-ZVX6xCjWihEtSvklJqQluvI+n9ieO1XLXGSB/Dx4mSA=",
         "ref": "main",
-        "rev": "d9d63d8c47d92b24fc34ff9f02014b35e7f45956",
+        "rev": "f7cf983340db889735d8d8839bcb5ddd08ba022d",
         "shallow": true,
         "type": "git",
         "url": "https://git.827482.xyz/xvantz/hermes-agent"
