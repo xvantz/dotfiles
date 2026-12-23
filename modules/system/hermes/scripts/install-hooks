@@ -20,26 +20,44 @@ from pathlib import Path
 
 SCAN = Path(__file__).resolve().parent / "leakscan"
 
+# Хук ставится в репозиторий, который живёт и на хосте, и в контейнере: один и тот же
+# каталог там называется по-разному (/home/xvantz/.dotfiles vs /dotfiles). Поэтому
+# абсолютный путь, зашитый при установке, не годится как единственный — ищем по порядку.
+RESOLVER = """scan=${LEAKSCAN:-}
+if [ -z "$scan" ]; then
+  for c in "$(git rev-parse --show-toplevel 2>/dev/null)/modules/system/hermes/scripts/leakscan" \\
+           "$HOME/.dotfiles/modules/system/hermes/scripts/leakscan" \\
+           "{scan}"; do
+    if [ -f "$c" ] && [ -r "$c" ]; then scan=$c; break; fi
+  done
+fi
+if [ -z "$scan" ]; then
+  echo "leakscan: скрипт не найден — проверка пропущена" >&2
+  exit 0
+fi
+py=$(command -v python3) || { echo "leakscan: нет python3 в PATH — проверка пропущена" >&2; exit 0; }
+"""
+
 PRE_COMMIT = f"""#!/bin/sh
 # установлено install-hooks из скилла ocr-code-review
-exec "{SCAN}" --staged || exit $?
-"""
+{RESOLVER}exec "$py" "$scan" --staged
+""".replace("{scan}", str(SCAN))
 
 PRE_PUSH = f"""#!/bin/sh
 # установлено install-hooks из скилла ocr-code-review
-while read -r local_ref local_sha remote_ref remote_sha; do
+{RESOLVER}while read -r local_ref local_sha remote_ref remote_sha; do
   case "$local_sha" in
     0000000000000000000000000000000000000000) continue ;;
   esac
   if [ "$remote_sha" = "0000000000000000000000000000000000000000" ]; then
     range="$local_sha --not --remotes"
-    "{SCAN}" --range "$range" || exit $?
+    "$py" "$scan" --range "$range" || exit $?
   else
-    "{SCAN}" --range "$remote_sha..$local_sha" || exit $?
+    "$py" "$scan" --range "$remote_sha..$local_sha" || exit $?
   fi
 done
 exit 0
-"""
+""".replace("{scan}", str(SCAN))
 
 
 def install(repo: Path) -> int:

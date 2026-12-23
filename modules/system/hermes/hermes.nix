@@ -64,11 +64,27 @@ in {
         "DOCKER_HOST=unix:///run/podman/podman.sock"
         "--env"
         "KUBECONFIG=/etc/kube/config:/etc/kube/xvantz.kubeconfig"
+        "--env"
+        "GITLAB_HOST=gitlab.quasara.tech"
       ];
     };
 
     extraDependencyGroups = ["messaging" "voice" "edge-tts" "firecrawl"];
-    extraPackages = with pkgs; [go zig bun buf golangci-lint gitea-mcp-server gopls typescript-language-server pyright rust-analyzer zls nixd svelte-language-server yaml-language-server bash-language-server lua-language-server terraform-ls dockerfile-language-server yt-dlp chromium podman podman-compose pnpm yarn-berry fontconfig dejavu_fonts nix kubectl kubernetes-helm uv xv-open-code-review];
+    extraPackages = with pkgs; [
+      (writeShellScriptBin "docker" ''
+        # docker CLI over the podman socket; `docker compose` resolves via a plugin symlink
+        export DOCKER_CONFIG="''${DOCKER_CONFIG:-/data/.hermes/.docker}"
+        if [ ! -e "$DOCKER_CONFIG/cli-plugins/docker-compose" ]; then
+          mkdir -p "$DOCKER_CONFIG/cli-plugins"
+          ln -sfn ${docker-compose}/bin/docker-compose "$DOCKER_CONFIG/cli-plugins/docker-compose"
+        fi
+        exec ${docker-client}/bin/docker "$@"
+      '')
+      docker-client
+      docker-compose
+      glab
+      go zig bun buf golangci-lint gitea-mcp-server gopls typescript-language-server pyright rust-analyzer zls nixd svelte-language-server yaml-language-server bash-language-server lua-language-server terraform-ls dockerfile-language-server yt-dlp chromium podman podman-compose pnpm yarn-berry fontconfig dejavu_fonts nix kubectl kubernetes-helm uv xv-open-code-review
+    ];
 
     documents = {
       "OBSIDIAN_MEMORY.md" = ''
@@ -83,7 +99,7 @@ in {
         Before acting: gather live evidence, never rely on training data alone. For binaries: check man, --help and installed version first, never give flags blind. For libraries and APIs: search web or repo docs for current behavior. For errors: read full output, reproduce, then fix.
       '';
       "CONTAINERS.md" = ''
-        Use podman, not docker. Socket is podman-native at /run/podman/podman.sock (CONTAINER_HOST and DOCKER_HOST already set). Commands: podman run/ps/logs/exec, podman-compose up/down. No docker binary in this container. Compose files need no changes.
+        Runtime is podman: socket /run/podman/podman.sock (CONTAINER_HOST and DOCKER_HOST set). `docker` is a shim over that socket (docker-client 29) and `docker compose` works via a plugin symlink in $DOCKER_CONFIG - `docker compose ps|up|ls|logs|port` behave as on Docker Desktop, compose files need no changes. `podman` / `podman compose` exist too, but prefer the docker form: the team flow's rules are written for `docker compose`. glab is installed for GitLab MRs and pipelines; auth is a user token (`glab auth status --hostname gitlab.quasara.tech`).
       '';
     };
 
