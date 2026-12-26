@@ -117,6 +117,15 @@ in {
         model = "deepseek-v4.1-flash";
       };
 
+      # Cap the post-turn memory/skill review: it replays the whole conversation
+      # on every provider request it makes, so 600k default let one review run
+      # 3-6 passes over a 350k context. 200k keeps one pass and any writes it
+      # makes, then stops the loop (checked between iterations).
+      auxiliary.background_review = {
+        enabled = true;
+        max_input_tokens = 200000;
+      };
+
       web = {
         backend = "searxng";
         search_backend = "searxng";
@@ -267,7 +276,11 @@ in {
         enabled = true;
         threshold = 0.70;
         target_ratio = 0.40;
-        prepare_ahead = true;
+        # prepare_ahead defaults to true on v1.0.8+ but is broken there (#170975):
+        # the prepared window is sized too early/small, the splice reclaims 1-5%
+        # instead of ~25%, and after 3 failed attempts compression locks up
+        # (attempts_exhausted) while the context keeps growing. Re-enable once fixed.
+        prepare_ahead = false;
       };
 
       sessions = {
