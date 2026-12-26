@@ -26,8 +26,14 @@ in {
     enable = true;
     addToSystemPackages = true;
     workingDirectory = "/data/.hermes";
-    user = "hermes";
+    # Run the service as xvantz (uid 1000) instead of the module's system user
+    # (hermes, uid 992). The container is written to run as HERMES_UID=1000 so
+    # state files stay owned by the interactive user; the 1.0.8 activation now
+    # chmods state dirs as the service user, which only works when both uid+s
+    # are the same. createUser=false: xvantz is declared as a normal user elsewhere.
+    user = "xvantz";
     group = "users";
+    createUser = false;
 
     package = inputs.hermes-agent.packages.${pkgs.stdenv.hostPlatform.system}.default.override {
       version = versions.hermes;
