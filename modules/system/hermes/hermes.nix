@@ -26,8 +26,14 @@ in {
     enable = true;
     addToSystemPackages = true;
     workingDirectory = "/data/.hermes";
-    user = "hermes";
+    # Run the service as xvantz (uid 1000) instead of the module's system user
+    # (hermes, uid 992). The container is written to run as HERMES_UID=1000 so
+    # state files stay owned by the interactive user; the 1.0.8 activation now
+    # chmods state dirs as the service user, which only works when both uid+s
+    # are the same. createUser=false: xvantz is declared as a normal user elsewhere.
+    user = "xvantz";
     group = "users";
+    createUser = false;
 
     package = inputs.hermes-agent.packages.${pkgs.stdenv.hostPlatform.system}.default.override {
       version = versions.hermes;
@@ -41,10 +47,10 @@ in {
       extraOptions = [
         "--shm-size"
         "512m"
-        "--env"
-        "HERMES_UID=1000"
-        "--env"
-        "HERMES_GID=100"
+        # HERMES_UID/HERMES_GID are NOT set here: the module passes them from
+        # `id -u hermes` / `id -g hermes`, and a hardcoded 1000 (= xvantz) made
+        # the container write state as the wrong user. The 1.0.8 activation
+        # now chmods state dirs as the service user, so the mismatch broke it.
         "--env"
         "GIT_ASKPASS=${pkgs.writeShellScript "git-askpass" "echo $FORGEJO_TOKEN"}"
         "--env"
@@ -115,6 +121,15 @@ in {
       auxiliary.vision = {
         provider = "opencode-go";
         model = "deepseek-v4.1-flash";
+      };
+
+      # Cap the post-turn memory/skill review: it replays the whole conversation
+      # on every provider request it makes, so 600k default let one review run
+      # 3-6 passes over a 350k context. 200k keeps one pass and any writes it
+      # makes, then stops the loop (checked between iterations).
+      auxiliary.background_review = {
+        enabled = true;
+        max_input_tokens = 200000;
       };
 
       web = {
@@ -267,7 +282,11 @@ in {
         enabled = true;
         threshold = 0.70;
         target_ratio = 0.40;
-        prepare_ahead = true;
+        # prepare_ahead defaults to true on v1.0.8+ but is broken there (#170975):
+        # the prepared window is sized too early/small, the splice reclaims 1-5%
+        # instead of ~25%, and after 3 failed attempts compression locks up
+        # (attempts_exhausted) while the context keeps growing. Re-enable once fixed.
+        prepare_ahead = false;
       };
 
       sessions = {
