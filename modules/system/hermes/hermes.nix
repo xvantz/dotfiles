@@ -41,10 +41,10 @@ in {
       extraOptions = [
         "--shm-size"
         "512m"
-        "--env"
-        "HERMES_UID=1000"
-        "--env"
-        "HERMES_GID=100"
+        # HERMES_UID/HERMES_GID are NOT set here: the module passes them from
+        # `id -u hermes` / `id -g hermes`, and a hardcoded 1000 (= xvantz) made
+        # the container write state as the wrong user. The 1.0.8 activation
+        # now chmods state dirs as the service user, so the mismatch broke it.
         "--env"
         "GIT_ASKPASS=${pkgs.writeShellScript "git-askpass" "echo $FORGEJO_TOKEN"}"
         "--env"
