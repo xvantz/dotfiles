@@ -1,5 +1,5 @@
 {...}: {
-  time.timeZone = "Asia/Ho_Chi_Minh";
+  time.timeZone = "Asia/Almaty";
 
   i18n.defaultLocale = "en_US.UTF-8";
 
