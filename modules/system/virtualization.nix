@@ -10,7 +10,7 @@
     };
     containers.enable = true;
 
-    # Unqualified image names from c0's docker-compose.yml (`node:20-alpine`,
+    # Unqualified image names from service docker-compose files (`node:20-alpine`,
     # `nats:2.10-alpine`, `postgres:latest`) need a search registry, otherwise
     # podman fails with "short-name ... did not resolve to an alias and no
     # unqualified-search registries are defined in /etc/containers/registries.conf".
@@ -41,14 +41,14 @@
 
   boot.initrd.kernelModules = ["vfio" "vfio_pci" "vfio_iommu_type1"];
   boot.kernelParams = ["amd_iommu=on" "iommu=pt" "vfio-pci.ids=10de:25a0,10de:2291"];
-  # TEMP disabled 20.10.2026: kvmfr broken by nixpkgs kmodigest module signing
-  # (upstream commits 13-14.10.2026, c736bb8 + 2d935f1). Build fails with:
-  # cat: kernel/drivers/misc/kvmfr.ko.cer: No such file or directory
-  # Re-enable attempt 25.10.2026: kvmfr-B7 evaluates clean, likely fixed upstream.
   boot.extraModulePackages = [config.boot.kernelPackages.kvmfr];
   boot.kernelModules = ["kvmfr"];
   boot.extraModprobeConfig = ''
-    # options kvmfr static_size_mb=256
+    # kvmfr-B7 takes static_size_mb as an ARRAY (module_param_array). With no
+    # option the array is empty -> 0 static devices -> no /dev/kvmfr0, and the
+    # win11 VM fails on the memory-backend-file pointing at it. 256 MiB must
+    # match the ivshmem <qemu:arg> size=268435456 below.
+    options kvmfr static_size_mb=256
     options vfio-pci ids=10de:25a0,10de:2291
   '';
   boot.blacklistedKernelModules = [

@@ -39,6 +39,22 @@ let
   paneShell = pkgs.writeShellScript "tmux-pane-shell" ''
     set -u
     ${derivePath}
+    # The tmux server is tmux-server.service, started at boot (linger) - long
+    # before niri. Panes inherit the bare systemd user env: no WAYLAND_DISPLAY,
+    # no DISPLAY. GUI clients probe exactly those two vars (Looking Glass B7
+    # does getenv("WAYLAND_DISPLAY") and dies with "No display servers
+    # available"). Derive them from the runtime dir instead of hardcoding a
+    # wayland-N name: the socket number shifts whenever niri restarts.
+    if [ -z "''${WAYLAND_DISPLAY:-}" ] && [ -n "''${XDG_RUNTIME_DIR:-}" ]; then
+      for s in $(${pkgs.coreutils}/bin/ls -t "$XDG_RUNTIME_DIR"/wayland-[0-9]* 2>/dev/null); do
+        [ -S "$s" ] || continue
+        export WAYLAND_DISPLAY="''${s##*/}"
+        break
+      done
+    fi
+    if [ -z "''${DISPLAY:-}" ] && [ -S /tmp/.X11-unix/X0 ]; then
+      export DISPLAY=":0"
+    fi
     exec ${zsh} -l
   '';
 
