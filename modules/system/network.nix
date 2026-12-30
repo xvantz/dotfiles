@@ -15,6 +15,12 @@
 
     firewall = {
       enable = true;
+      # libvirt VMs: with networking.nftables.enable libvirt puts its rules in
+      # its own table (ip libvirt_network) and they do NOT exempt traffic from
+      # nixos-fw's input chain (policy drop). Guest DHCP (udp 67) and DNS to
+      # virbr0 (udp 53) were dropped -> VM had 169.254.x.x. virbr0 is a local
+      # bridge, trust it entirely.
+      trustedInterfaces = [ "virbr0" ];
       allowedTCPPorts = [22 80 443 9000]; # 9000 = local test builds
       allowedUDPPorts = [];
       interfaces."tailscale0" = {
